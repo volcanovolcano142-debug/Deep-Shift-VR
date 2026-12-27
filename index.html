@@ -6,7 +6,7 @@
 #dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:2px;pointer-events:none}
 #pad{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}#pad button{margin:4px;padding:14px;background:#000a;color:#eee3cf;border:1px solid #eee3cf;border-radius:8px}#side{position:fixed;right:12px;top:40%;font:bold 40px monospace;text-shadow:0 1px 4px #000;display:none}#lobby{position:fixed;inset:0;overflow:auto;background:#0b0807;padding:40px 16px;display:none}#lobby input{user-select:text;-webkit-user-select:text;font:inherit;padding:10px;width:9em}#lobby button{padding:10px 18px;margin:8px}#hint{font-size:28px;width:90%}button,#pad button{background:linear-gradient(#ffd36b,#d9760f)!important;color:#1c1008!important;border:2px solid #fff3!important;border-radius:12px!important;font-weight:800;box-shadow:0 5px 0 #6b3606,0 8px 14px #0008;cursor:pointer}button:active{transform:translateY(4px);box-shadow:0 1px 0 #6b3606}button.on{background:linear-gradient(#fff,#ffd36b)!important}button:disabled{filter:grayscale(1);opacity:.5}button:focus-visible{outline:3px solid #fff}</style></head><body>
 <h1>Deep Shift VR</h1><p>One player is picked as the monster (playing solo, it’s a bot). Everyone else survives for 3 minutes in a maze.</p><p>WASD to move, mouse or arrows to look, C to crouch. On a phone, drag left to move and right to look. In VR, push off the floor with your hands.</p><button id="solo">Play solo</button><button id="play">Multiplayer / Sandbox</button><button id="go">Enter VR</button><p id="err"></p>
-<div id="ui"><div id="red" style="display:none;position:fixed;inset:0;background:#f002;pointer-events:none"></div><button id="quit" style="display:none;position:fixed;right:10px;top:60px">Back to lobby</button><div id="side"></div><div id="lobby"><h2>Monster Maze</h2><div><button id="b1" class="on">Play</button><button id="b2">Name</button><button id="sbx">Sandbox</button></div><div id="tname" hidden><input id="nm" maxlength="10" aria-label="Your name" placeholder="Your name"></div><div id="tplay"><pre id="who"></pre><input id="code" maxlength="4" aria-label="Lobby code" placeholder="Code"><button id="join">Join</button><button id="host">Host</button><button id="start">Start</button><button id="leave">Leave</button></div></div><div id="info"></div><div id="dot"></div><div id="hint"></div><div id="msg"><div></div><button id="again">Play again</button></div><div id="sand" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:90px;width:max-content;max-width:96%"><button id="dum">Rat</button><button id="hold">Grab / Throw</button><button id="hit">Punch</button><button id="rip">Rip</button><button id="form">Monster / Rat</button><button id="clr">Clear</button><button id="exit">Exit</button></div><div id="pad"><button data-a="crouch">Crouch</button></div></div>
+<div id="ui"><div id="red" style="display:none;position:fixed;inset:0;background:#f002;box-shadow:inset 0 0 18vmin 4vmin #c00a;pointer-events:none"></div><button id="quit" style="display:none;position:fixed;right:10px;top:60px">Back to lobby</button><div id="side"></div><div id="lobby"><h2>Monster Maze</h2><div><button id="b1" class="on">Play</button><button id="b2">Name</button><button id="sbx">Sandbox</button></div><div id="tname" hidden><input id="nm" maxlength="10" aria-label="Your name" placeholder="Your name"></div><div id="tplay"><pre id="who"></pre><input id="code" maxlength="4" aria-label="Lobby code" placeholder="Code"><button id="join">Join</button><button id="host">Host</button><button id="start">Start</button><button id="leave">Leave</button></div></div><div id="info"></div><div id="dot"></div><div id="hint"></div><div id="msg"><div></div><button id="again">Play again</button></div><div id="sand" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:90px;width:max-content;max-width:96%"><button id="dum">Rat</button><button id="hold">Grab / Throw</button><button id="hit">Punch</button><button id="rip">Rip</button><button id="form">Monster / Rat</button><button id="clr">Clear</button><button id="exit">Exit</button></div><div id="pad"><button data-a="crouch">Crouch</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -106,7 +106,8 @@ const peers=()=>ROOM?ROOM.peers().filter(p=>!p.sameTab&&p.kind=='viewer').map(p=
 const mates=()=>peers().filter(p=>me.l&&p.l===me.l);
 const hosts=()=>peers().filter(p=>p.h&&p.l);
 function setDoor(d,on,ts){d.on=on;d.o.visible=on;d.ts=ts}
-function fresh(lobby){size=1;gibs=[];fh.grab=null;dummies=[];drops=[];stains=[];wounds=[];build(lobby);extras();vel=V();yaw=0;level=0;over=false;avatars={};keys=[];show0();S={fresh:true,head:V(0,1.6,0),look:V(0,0,-1),hudT:0,netT:0,last:[],spawn:lobby?[0,0]:[9.5+Math.random(),9.5+Math.random()]};rig.position.set(S.spawn[0],0,S.spawn[1])}
+function free3d(){scene?.traverse(o=>{if(o.getRenderTarget)o.getRenderTarget().dispose();o.geometry?.dispose();for(const m of [].concat(o.material||[])){if(m.map!==rock&&m.map!==mesh)m.map?.dispose();m.dispose()}})}
+function fresh(lobby){free3d();size=1;gibs=[];fh.grab=null;dummies=[];drops=[];stains=[];wounds=[];build(lobby);extras();vel=V();yaw=0;level=0;over=false;avatars={};keys=[];show0();S={fresh:true,head:V(0,1.6,0),look:V(0,0,-1),hudT:0,netT:0,last:[],spawn:lobby?[0,0]:[9.5+Math.random(),9.5+Math.random()]};rig.position.set(S.spawn[0],0,S.spawn[1])}
 const show0=()=>{if(groups.length)show()};
 function goLobby(){mode='lobby';G={};const g0=new T3.Group();fresh(true);scene.add(g0);groups=[g0];scene.fog=null;me.g=0;me.d=0;me.mo=null;
 solid(g0,0,-.25,0,6,.5,6);solid(g0,0,2.65,0,6,.3,6);for(const[x,z,w,d]of[[0,-3,6,.3],[0,3,6,.3],[-3,0,.3,6],[3,0,.3,6]])solid(g0,x,1.25,z,w,2.5,d);
@@ -203,12 +204,13 @@ function flatGrab(){if(!fh.grab&&skew.length){const k=skew[skew.length-1];unstic
 function punch(){if(!canKill())return;sfx('whoosh');if(stab(S.head.clone().addScaledVector(S.look,.7),1.1))return;const n=nearest(S.head.clone().addScaledVector(S.look,.9),1.3);if(n)smack(n.q,n.r,S.look.clone().setY(.3).multiplyScalar(5))}
 // monster spike on the right hand: stabbed rats hang on it until pulled off
 let skew=[],spikePrev=null,spikeM=null;
+const hasSpike=()=>!!G.isMon&&!G.y;
 const spikeHand=()=>flat?G.vm:hands.find(h=>h.c.userData.side=='right')?.dot;
 const free=()=>dummies.filter(d=>!skew.some(k=>k.r==d)&&![...hands,fh].some(h=>h.grab?.r==d));
 function unstick(k){if(k.q.pin===k.pin){k.q.pin=null;k.q.prev.copy(k.q.p)}k.r.safe=performance.now()+2500;skew=skew.filter(x=>x!=k);wounds.push({q:k.q,until:performance.now()+2500,next:0});sfx('slide')}
-function stab(p,max){let n;for(const d of free())for(const q of d.pts){const l=q.p.distanceTo(p);if(l<max){max=l;n={r:d,q}}}if(!n||skew.length>=3)return false;
+function stab(p,max){if(!hasSpike())return false;let n;for(const d of free())for(const q of d.pts){const l=q.p.distanceTo(p);if(l<max){max=l;n={r:d,q}}}if(!n||skew.length>=3)return false;
 const pin={last:n.q.p.clone()};n.q.pin=pin;n.r.limp=true;killed(n.r);n.r.eyes.forEach(e=>e.scale.set(1.5,.2,1));skew.push({r:n.r,q:n.q,pin,t:.2+skew.length*.3,next:0,n:0,hurt:0});spray(n.q.p,10);stain(n.q.p);sfx('stab');sfx('squeak');return true}
-function spikeTick(dt){const on=!!G.isMon&&mode!='lobby'&&!me.d,o=spikeHand(),now=performance.now();if(flat&&G.vm)G.vm.rotation.y=G.isMon?0:-Math.PI/2;
+function spikeTick(dt){const on=hasSpike()&&mode!='lobby'&&!me.d,o=spikeHand(),now=performance.now();if(flat&&G.vm)G.vm.rotation.y=G.isMon?0:-Math.PI/2;
 if(!spikeM){spikeM=new T3.Mesh(new T3.ConeGeometry(.028,.44,8),lam({color:0xf4ead0,emissive:0x222018}));spikeM.rotation.x=-Math.PI/2;spikeM.scale.y=.01}
 if(o){if(spikeM.parent!==o)o.add(spikeM);for(const c of o.children)if(c.userData.claw)c.visible=!on}
 spikeM.visible=on&&!!o;spikeM.scale.y=on?Math.min(1,spikeM.scale.y+dt*2):.01;spikeM.position.z=-.05-.22*spikeM.scale.y;
@@ -224,7 +226,7 @@ const rel=tip.clone().sub(rig.position);if(!flat&&canKill()&&spikePrev&&rel.dist
 function sandTick(dt){const now=performance.now();if(watch)watch.visible=!(G.isMon&&mode!='lobby');spikeTick(dt);const red_=!!G.isMon&&mode!='lobby';if(tint)tint.visible=red_&&!flat;$('red').style.display=red_&&flat?'block':'none';
 if(self&&S.head){if(self.mon!=!!G.isMon)makeSelf();pose(self,flat?S.head.clone().addScaledVector(S.look.clone().setY(0).normalize(),-.16):S.head,S.look,mode=='sand'||flat?null:hands.map(h=>h.last.toArray()));draw(self);self.g.visible=flat&&!me.d&&mode!='lobby';headShow(!flat)}if(fh.grab)fh.last.copy(S.head).addScaledVector(S.look,.9);
 for(const h of hands){const rel=h.last.clone().sub(rig.position);h.vel=rel.clone().sub(h.prevRel||rel).divideScalar(dt).clampLength(0,12);h.prevRel=rel;
-if(canKill()&&!h.grab&&h.dot!==spikeHand()&&h.vel.length()>2.2&&now>(h.cool||0)){const n=nearest(h.last,.3);if(n){h.cool=now+350;smack(n.q,n.r,h.vel);buzz(h,1,90)}}}
+if(canKill()&&!h.grab&&!(hasSpike()&&h.dot===spikeHand())&&h.vel.length()>2.2&&now>(h.cool||0)){const n=nearest(h.last,.3);if(n){h.cool=now+350;smack(n.q,n.r,h.vel);buzz(h,1,90)}}}
 const[a,c]=hands;if(a?.grab&&c?.grab&&a.grab.r==c.grab.r){const d=a.last.distanceTo(c.last);c.grab.d0??=d;const pull=d-c.grab.d0;
 if(pull>.08){buzz(a,Math.min(1,pull*3),30);buzz(c,Math.min(1,pull*3),30);if(now>(c.creak||0)){c.creak=now+140;sfx('step');spray(a.grab.q.p,2)}}
 if(pull>.3&&snap(a.grab.r,pathBreak(a.grab.r,a.grab.q,c.grab.q))){buzz(a,1,200);buzz(c,1,200);c.grab.d0=d}}
@@ -261,7 +263,7 @@ if(y==5){const hat=L(0x8a6a0c,0x140e00);for(const x of[-.085,.085]){put(hd,ball(
 // a brief face-to-face scare when you are caught
 function jumpscare(){const r=buildRat(V(),V(0,0,1),1.35,0x6e3a32);decorate(r,G.y);scene.remove(r.g);r.g.position.set(0,-.25,-.68);cam.add(r.g);sfx('scream');sfx('roar',2);setTimeout(()=>r.g.parent?.remove(r.g),800)}
 function makeSelf(){if(self)scene.remove(self.g);const m=!!G.isMon;self=buildRat(V(),V(0,0,1),m?1.35:1,m?0x6e3a32:0x9a6a45);self.mon=!!G.isMon;if(m&&mode!='lobby')decorate(self,G.y??0);self.g.visible=false}
-function extras(){self=null;skew=[];tint=add(cam,new T3.PlaneGeometry(4,4),new T3.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.14,depthTest:false,depthWrite:false,fog:false}),0,0,-.2);tint.renderOrder=7;tint.visible=false;
+function extras(){self=null;skew=[];tint=add(cam,new T3.PlaneGeometry(4,4),new T3.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.18,depthTest:false,depthWrite:false,fog:false}),0,0,-.2);tint.renderOrder=7;tint.visible=false;
 makeSelf();if(mode=='game'||!T3.Reflector)return;mirror=new T3.Reflector(new T3.PlaneGeometry(2.2,1.8),{textureWidth:768,textureHeight:640,color:0x999999});const z=mode=='lobby'?2.72:16,x=mode=='lobby'?0:14;mirror.position.set(x,1.1,z);mirror.rotation.y=Math.PI;scene.add(mirror);
 add(scene,B(2.34,1.94,.04),lam({color:0xb08a3a,emissive:0x2a1c06}),x,1.1,z+.03);const draw0=mirror.onBeforeRender;mirror.onBeforeRender=function(...a){mirrorDraw(draw0,this,a)}}
 function headShow(v){self.head.mesh.visible=v;for(const l of self.links)if(l.kind=='neck'&&l.mesh)l.mesh.visible=v}
@@ -471,4 +473,5 @@ if(look&&e.pointerId==look.id){turnBy(e.clientX-look.x,e.clientY-look.y);look.mo
 const lift=e=>{if(stick&&e.pointerId==stick.id)stick=null;if(look&&e.pointerId==look.id){if(look.moved<8&&e.type=='pointerup'&&e.pointerType!='touch')0;look=null}};
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 document.querySelectorAll('#pad button').forEach(b=>b.onpointerdown=()=>act(b.dataset.a));
-</script></body></html>
+</script>
+</body></html>
