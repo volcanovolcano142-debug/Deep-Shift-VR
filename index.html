@@ -269,6 +269,7 @@ add(scene,B(2.34,1.94,.04),lam({color:0xb08a3a,emissive:0x2a1c06}),x,1.1,z+.03);
 function headShow(v){self.head.mesh.visible=v;for(const l of self.links)if(l.kind=='neck'&&l.mesh)l.mesh.visible=v}
 function mirrorDraw(fn,me_,a){if(!self)return fn.apply(me_,a);const was=self.g.visible;self.g.visible=!me.d;headShow(true);fn.apply(me_,a);self.g.visible=was;headShow(!flat)}
 function spawnMirror(){if(!T3.Reflector)return;const m=LV[0],M=m.length-1,h=M/2,[dx,dz]=[[0,-1],[1,0],[0,1],[-1,0]].find(([a,b])=>m[h+b][h+a]=='#')||[0,-1],a=Math.atan2(-dx,-dz),x=M+dx*.84,z=M+dz*.84;
+if(renderer.xr.isPresenting){if(!G.isMon)S.spawn=[M,M];return a}
 const g=new T3.Group();g.position.set(x,.8,z);g.rotation.y=a;scene.add(g);const f=new T3.Reflector(new T3.PlaneGeometry(1.4,1.4),{textureWidth:512,textureHeight:512,color:0x999999});g.add(f);add(g,B(1.52,1.52,.04),lam({color:0xb08a3a,emissive:0x2a1c06}),0,0,-.03);
 const d0=f.onBeforeRender;f.onBeforeRender=function(...q){mirrorDraw(d0,this,q)};if(!G.isMon){S.spawn=[M,M];fy=a}return a}
 function spectate(){const list=peers().filter(p=>p.g===S.m&&!p.d&&p.p&&p.f);if(G.x=='BOT')list.push({n:G.name,p:[mon.position.x,1.2,mon.position.z],f:[Math.sin(mon.rotation.y),0,Math.cos(mon.rotation.y)]});if(!list.length||!me.d||over)return null;const t=list[(G.spec||0)%list.length],look=V().fromArray(t.f).setY(0).normalize();
@@ -411,7 +412,10 @@ sandTick(dt);if(mode=='game'){gameTick(dt);const f=S.look.clone().setY(0).normal
 for(const h of hands){if(h.touch&&!h.tapped)sfx('step');h.tapped=h.touch}
 sync(dt);S.hudT-=dt;if(S.hudT<0){S.hudT=.25;const text=mode=='lobby'?screenText():mode=='sand'?`${me.n}\nSANDBOX\n${G.isMon?'MONSTER':'RAT'}`:`${me.n}\n${clock()}\n${G.isMon?'MONSTER':'SURVIVOR'}`,m=mode=='lobby'?screen:hud;if(m.text!==text){m.text=text;m.say(text)}if(mode=='lobby')hud.say(me.n)}}
 renderer.render(scene,cam)}
-$('go').onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);goLobby();renderer.setAnimationLoop(frame);s.addEventListener('end',()=>location.reload())}catch(e){$('err').textContent='VR could not start here. Claude may be blocking headset access. Put the downloaded file on an https site and open it in your headset browser; multiplayer works there too. ('+e.message+')'}};
+let oops;function safeFrame(t,xf){try{frame(t,xf)}catch(e){console.error(e);const text=String(e&&e.message||e).slice(0,120);
+if(!oops||oops.text!==text){oops?.parent?.remove(oops);oops=label('ERROR\n'+text.match(/.{1,18}/g).join('\n'),.7,.7,'#ff8a7a');oops.text=text;oops.position.set(0,0,-1);oops.material.depthTest=false;oops.material.fog=false;oops.renderOrder=20}
+cam.add(oops);renderer.render(scene,cam)}}
+$('go').onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});renderer.xr.setReferenceSpaceType('local-floor');renderer.xr.setFramebufferScaleFactor(.8);await renderer.xr.setSession(s);goLobby();renderer.setAnimationLoop(safeFrame);s.addEventListener('end',()=>location.reload())}catch(e){$('err').textContent='VR could not start here. Claude may be blocking headset access. Put the downloaded file on an https site and open it in your headset browser; multiplayer works there too. ('+e.message+')'}};
 
 // Screen mode: keyboard, mouse and touch (solo)
 let flat=false,fx=0,fy=0,fp=0,crouch=false,pick,swing=0,last=0,stick=null,look=null;
